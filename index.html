@@ -43,7 +43,11 @@ h3{margin-top:0}
 
 </head>
 
-<body>
+<body><script>
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("./sw.js");
+}
+</script>
 
 <header>MON<span>EO</span></header>
 
