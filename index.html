@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+
+<html lang="fr">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>MONEO</title>
+
+<style>
+
+*{box-sizing:border-box}
+
+body{margin:0;background:#f4f6f8;color:#18212b;font-family:Arial,sans-serif;padding:22px}
+
+header{font-size:27px;font-weight:bold;margin:12px 0 25px}
+
+header span{color:#438b72}
+
+.card{background:white;border-radius:20px;padding:22px;margin-bottom:16px;box-shadow:0 3px 15px #00000008}
+
+.small{color:#718096;font-size:14px}
+
+.balance{font-size:38px;font-weight:bold;margin-top:10px}
+
+input,select,button{width:100%;padding:14px;border:1px solid #dce2e8;border-radius:12px;font-size:16px;margin-top:10px;background:white}
+
+button{background:#438b72;color:white;border:0;font-weight:bold}
+
+h3{margin-top:0}
+
+.item{padding:12px 0;border-bottom:1px solid #eee;display:flex;justify-content:space-between}
+
+.plus{color:#26875c}.minus{color:#d65353}
+
+</style>
+
+</head>
+
+<body>
+
+<header>MON<span>EO</span></header>
+
+<div class="card">
+
+<div class="small">MON ARGENT DISPONIBLE</div>
+
+<div class="balance" id="balance">0,00 €</div>
+
+</div>
+
+<div class="card">
+
+<h3>Nouvelle opération</h3>
+
+<select id="type">
+
+<option value="plus">Argent reçu</option>
+
+<option value="minus">Dépense</option>
+
+</select>
+
+<input id="amount" type="number" min="0.01" step="0.01" placeholder="Montant en €">
+
+<input id="note" placeholder="Description (ex : argent de poche)">
+
+<button onclick="addOperation()">Ajouter</button>
+
+</div>
+
+<div class="card">
+
+<h3>Mon objectif d'épargne</h3>
+
+<input id="goal" type="number" min="0" placeholder="Objectif en €">
+
+<div id="progress" class="small">Définis ton objectif !</div>
+
+</div>
+
+<div class="card">
+
+<h3>Historique</h3>
+
+<div id="history" class="small">Aucune opération pour le moment.</div>
+
+</div>
+
+<script>
+
+let operations=JSON.parse(localStorage.getItem("moneo_ops")||"[]");
+
+let goal=Number(localStorage.getItem("moneo_goal")||0);
+
+document.getElementById("goal").value=goal||"";
+
+function money(n){return n.toLocaleString("fr-FR",{style:"currency",currency:"EUR"});}
+
+function save(){localStorage.setItem("moneo_ops",JSON.stringify(operations));}
+
+function render(){
+
+let balance=operations.reduce((s,o)=>s+(o.type==="plus"?o.amount:-o.amount),0);
+
+document.getElementById("balance").textContent=money(balance);
+
+document.getElementById("history").innerHTML=operations.length?operations.slice().reverse().map(o=>`<div class="item"><span>${o.note}<br><small>${o.date}</small></span><b class="${o.type==="plus"?"plus":"minus"}">${o.type==="plus"?"+":"−"}${money(o.amount)}</b></div>`).join(""):"Aucune opération pour le moment.";
+
+document.getElementById("progress").textContent=goal>0?money(Math.max(0,balance))+" économisés sur "+money(goal)+" ("+Math.max(0,Math.round(balance/goal*100))+" %)":"Définis ton objectif !";
+
+}
+
+function addOperation(){
+
+let amount=Number(document.getElementById("amount").value);
+
+if(!amount||amount<=0){alert("Entre un montant valide.");return;}
+
+let type=document.getElementById("type").value;
+
+let note=document.getElementById("note").value.trim()|| (type==="plus"?"Argent reçu":"Dépense");
+
+operations.push({amount,type,note,date:new Date().toLocaleDateString("fr-FR")});
+
+save();render();
+
+document.getElementById("amount").value="";
+
+document.getElementById("note").value="";
+
+}
+
+document.getElementById("goal").addEventListener("input",e=>{
+
+goal=Math.max(0,Number(e.target.value)||0);
+
+localStorage.setItem("moneo_goal",goal);render();
+
+});
+
+render();
+
+</script>
+
+</body>
+
+</html>
